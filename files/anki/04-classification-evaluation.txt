@@ -1,0 +1,31 @@
+#separator:tab
+#html:true
+#deck:CMAT 651::04 Classification and honest evaluation
+#tags column:3
+What are logits?	The K unnormalized scores z = (z_1, …, z_K) a classifier computes, one per class, before the softmax.	CMAT651::04-classification-evaluation
+The softmax?	softmax(z)_k = e^(z_k) / Σ_j e^(z_j): positive values that sum to 1.	CMAT651::04-classification-evaluation
+Log-sum-exp, and log softmax?	LSE(z) = log Σ_j e^(z_j); log softmax(z)_k = z_k − LSE(z).	CMAT651::04-classification-evaluation
+Mini-batch gradient descent, and an epoch?	Draw a batch of B examples, compute g_B = (1/B) Σ ∇ℓ_i over the batch, step by −η g_B; one pass through all the data is an epoch; B = 1 is stochastic gradient descent.	CMAT651::04-classification-evaluation
+The naive Bayes model, and its prediction?	Pick class k with probability π_k, then draw each word independently with probabilities θ_k1 … θ_kV; predict the k maximizing log π_k + Σ_v x_v log θ_kv.	CMAT651::04-classification-evaluation
+The naive Bayes estimates?	θ̂_kv = (C_kv + 1) / (Σ_u C_ku + V): relative frequencies with add-one smoothing, where C_kv counts word v in class k.	CMAT651::04-classification-evaluation
+Softmax regression?	P(y | x) = softmax(Wᵀx + b) with W ∈ ℝ^(V×K); fitted by minimizing the mean softmax cross-entropy ℓ = −log softmax(z)_y; K = 2 is logistic regression.	CMAT651::04-classification-evaluation
+What is a confusion matrix?	Test documents counted by true class (row) and predicted class (column).	CMAT651::04-classification-evaluation
+Precision and recall for class k?	Precision: of the documents predicted k, the share that really are k. Recall: of the true k documents, the share predicted k.	CMAT651::04-classification-evaluation
+The F1 score?	The harmonic mean 2PR/(P + R) of precision and recall; macro-F1 averages it over classes.	CMAT651::04-classification-evaluation
+A spam filter that hides mail, a screen for a rare disease: which metric must be high?	High precision for the spam filter (hiding real mail is the costly error); high recall for the disease screen.	CMAT651::04-classification-evaluation
+The paired bootstrap?	Resample the n test items with replacement keeping each item&#x27;s pair (a_i, b_i) together, recompute the mean difference, repeat; the middle 95% of the values is a 95% interval for the difference.	CMAT651::04-classification-evaluation
+The paired permutation test?	Flip the sign of each d_i at random, recompute |mean d|, and report (c + 1)/(R + 1), where c counts the R flips at least as extreme as the observed value.	CMAT651::04-classification-evaluation
+The Benjamini–Hochberg procedure, and the false discovery rate?	Sort the m p-values, find the largest k with p_(k) ≤ (k/m)·α, reject the k smallest; the false discovery rate is the expected share of rejections that are false.	CMAT651::04-classification-evaluation
+The mini-batch gradient: mean and squared error?	E[g_B] = g and E‖g_B − g‖² = tr Σ / B for a batch of B drawn uniformly with replacement.	CMAT651::04-classification-evaluation
+Softmax under a common shift, and for two classes?	softmax(z + c·1) = softmax(z) for every real c; for K = 2, softmax(z₀, z₁)₁ = σ(z₁ − z₀).	CMAT651::04-classification-evaluation
+Why is log-sum-exp safe to compute?	With m = max z, LSE(z) = m + log Σ e^(z_j − m) and m ≤ LSE(z) ≤ m + log K; every exponent is ≤ 0, so nothing overflows.	CMAT651::04-classification-evaluation
+The derivative of the softmax?	∂p_k/∂z_j = p_k(δ_kj − p_j); equivalently ∂LSE/∂z_j = p_j.	CMAT651::04-classification-evaluation
+The gradient of the softmax cross-entropy?	∇_z ℓ = p − y; for z = Wᵀx + b, ∇_W ℓ = x(p − y)ᵀ and ∇_b ℓ = p − y; for a batch, (1/B)·Xᵀ(P − Y).	CMAT651::04-classification-evaluation
+Is the softmax cross-entropy convex, and what follows?	Yes, in (W, b), so every zero-gradient point is a global minimum; on separable data there is no minimizer, so stop early or regularize.	CMAT651::04-classification-evaluation
+Is naive Bayes a linear classifier?	Yes: it predicts argmax_k (log π̂_k + x·log θ̂_k), linear in the counts x; for two classes it predicts class 1 when x·(log θ̂₁ − log θ̂₀) + log(π̂₁/π̂₀) &gt; 0.	CMAT651::04-classification-evaluation
+What does the bootstrap of a mean estimate?	E*[d̄*] = d̄ and Var*(d̄*) = σ̂²/n: the plug-in version of the standard error σ/√n.	CMAT651::04-classification-evaluation
+Why does pairing remove shared difficulty?	Var(a_i − b_i) = Var a_i + Var b_i − 2 Cov(a_i, b_i): when both systems succeed and fail on the same items, the paired difference varies less than an unpaired comparison assumes.	CMAT651::04-classification-evaluation
+When is the paired permutation test valid?	If under the null each d_i is as likely to be −d_i (exchangeable systems), enumerating all 2^n sign patterns rejects with probability at most α; with R random patterns, (c + 1)/(R + 1) is a valid p-value.	CMAT651::04-classification-evaluation
+What does Benjamini–Hochberg control?	With independent uniform null p-values, the false discovery rate is at most (m₀/m)·α ≤ α.	CMAT651::04-classification-evaluation
+softmax(0, 0, 0)?	(1/3, 1/3, 1/3).	CMAT651::04-classification-evaluation
+The honest-evaluation checklist?	A metric for the decision, a bootstrap interval, a paired test that keeps items together, a correction for many comparisons, and a sentence on what can and cannot be claimed.	CMAT651::04-classification-evaluation

@@ -1,0 +1,29 @@
+#separator:tab
+#html:true
+#deck:CMAT 651::07 Sequence models and attention
+#tags column:3
+What is sequence labeling?	Assigning one tag to each token: a part of speech or an entity label.	CMAT651::07-sequence-attention
+BIO tags, and when an entity counts as correct?	B-PER begins a person&#x27;s name, I-PER continues it, O is outside any entity; an entity is correct only if its whole span and type match.	CMAT651::07-sequence-attention
+The joint probability of a hidden Markov model?	P(y, o) = π_y1 · B_y1o1 · Π_(t≥2) A_(y_t−1 y_t) · B_(y_t o_t): a Markov chain over tags (A) with each word emitted from its tag (B).	CMAT651::07-sequence-attention
+The parameters of an HMM?	π (initial), A_ij = P(y_t = j | y_(t−1) = i) (transitions), B_jw = P(o_t = w | y_t = j) (emissions), fitted by relative frequencies with smoothing.	CMAT651::07-sequence-attention
+The Viterbi recursion?	δ₁(j) = π_j B_(j o1); δ_t(j) = max_i δ_(t−1)(i) A_ij B_(j o_t), storing the maximizing i; trace the choices back from argmax_j δ_T(j).	CMAT651::07-sequence-attention
+Why is argmax_y P(y, o) the same as argmax_y P(y | o)?	P(y | o) = P(y, o)/P(o), and P(o) does not depend on y.	CMAT651::07-sequence-attention
+A recurrent neural network, and how it is trained?	h_t = tanh(h_(t−1) W + x_t U + b), predicting from h_t; trained by backpropagation through time, unrolled and in practice cut every T steps.	CMAT651::07-sequence-attention
+Vanishing and exploding gradients, and gradient clipping?	Gradients with respect to early states shrink (vanish) so long-range dependencies are not learned, or grow (explode); clipping rescales the gradient to a maximum norm.	CMAT651::07-sequence-attention
+The LSTM cell?	c_t = f_t ⊙ c_(t−1) + i_t ⊙ g_t with forget, input and output gates in (0, 1)^H, and h_t = o_t ⊙ tanh(c_t).	CMAT651::07-sequence-attention
+The GRU?	h_t = (1 − z_t) ⊙ h_(t−1) + z_t ⊙ h̃_t, with an update gate z_t.	CMAT651::07-sequence-attention
+Scaled dot-product attention?	attn(q) = Σ_i α_i v_i with α = softmax(q·k₁/√d, …, q·k_n/√d): a softmax-weighted average of the values.	CMAT651::07-sequence-attention
+Additive and dot-product attention: who introduced what?	Bahdanau scored a query against a key with a small network vᵀtanh(W_q q + W_k k); Luong used the dot product; Vaswani et al. added the √d scaling.	CMAT651::07-sequence-attention
+Attention in translation: what are the query, keys and values?	The query is the decoder&#x27;s state; the keys and values are the encoder&#x27;s states for the source words, so each output word looks at the source words it needs.	CMAT651::07-sequence-attention
+Teacher forcing?	Training a decoder on the true previous words rather than on its own guesses.	CMAT651::07-sequence-attention
+Why is Viterbi optimal, and what does it cost?	δ_t(j) is the largest joint probability of a tag sequence for the first t words ending in j, so max_j δ_T(j) = max_y P(y, o) and the traced-back sequence attains it, in O(TK²) steps instead of K^T.	CMAT651::07-sequence-attention
+The gradient through time?	∂h_T/∂h_t = W D_(t+1) ⋯ W D_T, so ‖∂h_T/∂h_t‖ ≤ Π γ_s‖W‖ ≤ ‖W‖^(T−t) with γ_s = max_i(1 − h²_(s,i)) ≤ 1; if γ_s‖W‖ ≤ ρ &lt; 1 the gradient decays like ρ^(T−t).	CMAT651::07-sequence-attention
+How do gates open an additive path?	With the gates and candidates fixed, ∂c_T/∂c_t = diag(Π f_s) in an LSTM, and the direct GRU path gives diag(Π (1 − z_s)): no W or tanh′ appears, so with forget gates near 1 the factor stays near 1.	CMAT651::07-sequence-attention
+Attention as a weighted average: three facts?	attn(q) lies in the convex hull of the values; equal scores give the mean; scaling the scores by c → ∞ gives the value of the largest score, and c → 0 the mean.	CMAT651::07-sequence-attention
+Why divide attention scores by √d?	If q and k have independent mean-0, variance-1 entries, E[q·k] = 0 and Var(q·k) = d, so q·k/√d has variance 1 whatever the dimension.	CMAT651::07-sequence-attention
+Why is greedy tagging not optimal when Viterbi is?	Greedy fixes each tag from local scores; Viterbi uses the factorized joint probability to keep, for each tag, the best path so far.	CMAT651::07-sequence-attention
+Which metric separates taggers?	Entity F1, not token accuracy.	CMAT651::07-sequence-attention
+Backpropagation through time?	Backpropagation through a recurrent network unrolled over the time steps, usually cut every T steps.	CMAT651::07-sequence-attention
+Attention with four equal scores: the weights and the output?	1/4 each: the output is the mean of the values.	CMAT651::07-sequence-attention
+Why does a recurrent gradient vanish?	It is an ordered product of T − t Jacobians, each bounded by γ_s‖W‖; when that bound is below 1 the product shrinks exponentially.	CMAT651::07-sequence-attention
+Attention pooling against plain averaging, on real text?	Attention pooling wins by finding the telling word.	CMAT651::07-sequence-attention

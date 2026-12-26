@@ -1,0 +1,29 @@
+#separator:tab
+#html:true
+#deck:CMAT 651::10 Decoding and pretrained models
+#tags column:3
+Decoding, and greedy decoding?	Decoding turns next-token distributions into text; greedy decoding takes the most likely token at each step.	CMAT651::10-decoding-pretrained
+Sampling with temperature T?	Draw from softmax(z/T): T &lt; 1 sharpens the distribution, T &gt; 1 flattens it; the order of the tokens never changes.	CMAT651::10-decoding-pretrained
+Top-k and nucleus (top-p) sampling?	Top-k keeps the k most likely tokens and renormalizes; nucleus sampling keeps the smallest set of most likely tokens whose total probability reaches the threshold, then renormalizes.	CMAT651::10-decoding-pretrained
+Beam search?	Keep the w highest-scoring partial sequences (score = sum of the tokens&#x27; log probabilities); extend each by every token and keep the best w again; width 1 is greedy decoding.	CMAT651::10-decoding-pretrained
+The key–value cache?	Stores the keys and values of positions 1 to t, which do not change under a causal mask, so each step computes only the new position&#x27;s query, key and value.	CMAT651::10-decoding-pretrained
+Symmetric 8-bit quantization of a weight column?	Store q_i = round(w_i/s) as integers in [−127, 127] with one scale s = max|w_i|/127, and use ŵ_i = s·q_i.	CMAT651::10-decoding-pretrained
+Clipped n-gram precision?	The candidate&#x27;s n-grams found in the reference, each counted at most as often as it occurs there, divided by the candidate&#x27;s n-grams.	CMAT651::10-decoding-pretrained
+BLEU?	BP · exp(¼ Σ_(n=1..4) ln p_n) with brevity penalty BP = min(1, e^(1 − r/c)); 0 when some p_n = 0; for a corpus the matches, counts and lengths are summed first.	CMAT651::10-decoding-pretrained
+ROUGE-N, and what each metric was designed for?	n-gram recall: matched (clipped) n-grams over the reference&#x27;s n-grams; BLEU was designed for translation, ROUGE for summaries.	CMAT651::10-decoding-pretrained
+How is a decoder-only model such as GPT pretrained?	As a causal language model: predict each token from the tokens before it.	CMAT651::10-decoding-pretrained
+The masked-language-model objective of BERT?	Choose 15% of the positions; replace 80% of those by [MASK], 10% by a random token, keep 10%; minimize the cross-entropy of the original tokens at the chosen positions, with no causal mask.	CMAT651::10-decoding-pretrained
+An encoder–decoder model, and span corruption?	T5: an encoder reads the input and a decoder generates the output while attending to the encoder; pretrained by replacing input spans with sentinel tokens and generating the missing spans, with tasks written text to text.	CMAT651::10-decoding-pretrained
+Sampling by cumulative sums?	If U is uniform on (0, 1) and K is the first k with U ≤ c_k, the k-th cumulative sum, then P(K = k) = p_k for every k.	CMAT651::10-decoding-pretrained
+The limits of temperature?	T → 0⁺: the unique largest logit gets probability 1 (ties: uniform on the tied set); T → ∞: uniform on all V tokens; for every T the order of the probabilities is the order of the logits.	CMAT651::10-decoding-pretrained
+When is beam search exact?	For sequences of length n over V tokens, a width w ≥ V^(n−1) returns a most probable sequence.	CMAT651::10-decoding-pretrained
+Why does beam search favor short sequences?	A sequence&#x27;s score Σ ln p(y_t | y_&lt;t) is at most the score of each of its prefixes.	CMAT651::10-decoding-pretrained
+Why is the key–value cache exact?	With causal masks, the keys and values at positions 1 to t are the same whether or not later tokens exist, so caching gives exactly the outputs of recomputing the whole sequence.	CMAT651::10-decoding-pretrained
+What does the cache cost and save?	2Lnd numbers per sequence of n positions for L blocks of width d (2LndBb bytes for a batch of B at b bytes); generating n tokens costs about 24Ld²·n(n + 1)/2 FLOPs without the cache and 24Ld²·n with it.	CMAT651::10-decoding-pretrained
+The 8-bit rounding error?	|w_i − ŵ_i| ≤ s/2 for every i, with no clipping needed; the column&#x27;s output on x changes by at most (s/2)·‖x‖₁.	CMAT651::10-decoding-pretrained
+How are ROUGE and BLEU related?	Every p_n and BLEU lie in [0, 1]; the ROUGE-N recall of c against r equals the clipped n-gram precision of r against c: the same matches, turned around.	CMAT651::10-decoding-pretrained
+What does a pretraining objective learn?	The expected cross-entropy is H(p(·|u)) + KL(p‖q), smallest exactly at q = p; so GPT learns each token&#x27;s distribution given the left context, BERT given the corrupted input, and T5&#x27;s decoder given the corrupted input and the earlier targets.	CMAT651::10-decoding-pretrained
+p = (0.1, 0.2, 0.3, 0.4) and U = 0.25: which token is drawn?	Token 2: the cumulative sums are (0.1, 0.3, 0.6, 1.0) and 0.25 ≤ 0.3 first.	CMAT651::10-decoding-pretrained
+The error of a frequency estimated from N samples?	About √(p(1 − p)/N).	CMAT651::10-decoding-pretrained
+Maximizing decoders against sampling with a cut tail, on real text?	Maximizing decoders write probable, repetitive text; sampling with a cut tail comes closer to human text, which is about twice as surprising as greedy text.	CMAT651::10-decoding-pretrained
+T5&#x27;s BLEU greedy and with beams; BERT and GPT-2 filling in words?	38.6 greedy and 40.5 with beams; BERT fills in 0.453 of the words, GPT-2 from the left 0.153.	CMAT651::10-decoding-pretrained

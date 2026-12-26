@@ -1,0 +1,29 @@
+#separator:tab
+#html:true
+#deck:CMAT 651::11 Fine-tuning and alignment
+#tags column:3
+Low-rank adaptation (LoRA)?	Freeze W ∈ ℝ^(m×n) and learn W′ = W + (α/r)·AB with A ∈ ℝ^(m×r), B ∈ ℝ^(r×n), A random and B = 0 at the start; only A and B are trained.	CMAT651::11-finetuning-alignment
+Full fine-tuning against LoRA?	Full fine-tuning updates every parameter and keeps optimizer state for each; LoRA trains only A and B, and W′ is computed once afterwards so the model runs at the same speed.	CMAT651::11-finetuning-alignment
+How does LoRA start?	With A random and B = 0, so at the start the adapted model equals the pretrained one.	CMAT651::11-finetuning-alignment
+Preference data?	Comparisons: for a prompt x, a person saw two outputs and chose y_w (the winner) over y_l (the loser).	CMAT651::11-finetuning-alignment
+The Bradley–Terry model?	P(i beats j) = e^(s_i)/(e^(s_i) + e^(s_j)) = σ(s_i − s_j), with one score per item.	CMAT651::11-finetuning-alignment
+A reward model?	A network r(x, y) trained so that σ(r(x, y_w) − r(x, y_l)) is large on preference data: Bradley–Terry with a score for every possible output.	CMAT651::11-finetuning-alignment
+A policy, and the reference policy?	A language model seen as a distribution over outputs given a prompt, π(y | x); π_ref is the model before alignment.	CMAT651::11-finetuning-alignment
+The RLHF objective?	max over π of E_(y∼π(·|x))[r(x, y)] − β·KL(π(·|x) ‖ π_ref(·|x)): high reward without drifting far from the reference.	CMAT651::11-finetuning-alignment
+The DPO loss?	L_DPO(π) = −E[ ln σ( β ln(π(y_w|x)/π_ref(y_w|x)) − β ln(π(y_l|x)/π_ref(y_l|x)) ) ], averaged over the comparisons (x, y_w, y_l).	CMAT651::11-finetuning-alignment
+The implicit reward?	β·ln(π(y|x)/π_ref(y|x)): the reward a policy represents in DPO.	CMAT651::11-finetuning-alignment
+What LoRA can do, and what it costs?	It trains r(m + n) numbers instead of mn, a fraction r(1/m + 1/n); its updates are exactly the matrices of rank ≤ r; it equals the pretrained model at the start; with AdamW the optimizer keeps 2r(m + n) numbers instead of 2mn.	CMAT651::11-finetuning-alignment
+Properties of the Bradley–Terry estimate?	ℓ(s) = Σ w_ij ln σ(s_i − s_j) is shift-invariant and concave (strictly on Σ s_i = 0 when the comparison graph is connected); at the estimate each item&#x27;s wins equal its expected wins Σ_j n_ij σ(s_i − s_j); for two items s₁ − s₂ = ln(w₁₂/w₂₁).	CMAT651::11-finetuning-alignment
+When does the Bradley–Terry estimate exist?	Under Ford&#x27;s condition: for every split of the items into two nonempty groups, some item of each group has beaten some item of the other; then ℓ attains its maximum on Σ s_i = 0, uniquely if the graph is connected.	CMAT651::11-finetuning-alignment
+The KL-regularized optimal policy?	π*(y) = π_ref(y)·e^(r(y)/β) / Z with Z = Σ_y π_ref(y)e^(r(y)/β): the unique maximizer of E_π[r] − β·KL(π‖π_ref), with J(π*) = β ln Z; a posterior.	CMAT651::11-finetuning-alignment
+The DPO objective: why does fitting preferences through the policy work?	If preferences follow Bradley–Terry with reward r and π* is its KL-regularized optimum, then P(y_w ≻ y_l | x) = σ(β ln(π*(y_w)/π_ref(y_w)) − β ln(π*(y_l)/π_ref(y_l))): Z cancels, so maximum likelihood with the reward written as β ln(π/π_ref) is minimizing L_DPO, whose minimizer is π*.	CMAT651::11-finetuning-alignment
+The DPO gradient?	With margin m = β ln(π(y_w)/π_ref(y_w)) − β ln(π(y_l)/π_ref(y_l)), the gradient of −ln σ(m) is −β·σ(−m)·(∇ln π(y_w) − ∇ln π(y_l)).	CMAT651::11-finetuning-alignment
+LoRA on a 4×6 matrix with r = 1: numbers trained, against full fine-tuning?	10 instead of 24.	CMAT651::11-finetuning-alignment
+σ(s_i − s_j) = 0.75: the score gap?	ln 3: the odds are 0.75/0.25 = 3.	CMAT651::11-finetuning-alignment
+Why can preferences train the policy directly, without a reward model?	Writing the reward as β ln(π/π_ref) makes the normalizer Z cancel in differences, so Bradley–Terry on preferences becomes the DPO loss.	CMAT651::11-finetuning-alignment
+What does β decide in DPO?	How far the policy may move from the reference: how much it is allowed to break to reach the preferred side (β = 0.1 overshot with KL 14.60, β = 0.5 held with KL 3.77 in the course&#x27;s run).	CMAT651::11-finetuning-alignment
+Rank-1 LoRA against full fine-tuning, on real data?	About 40% of full fine-tuning&#x27;s gain with 1% of the parameters, and it forgets less.	CMAT651::11-finetuning-alignment
+RLHF, in words?	Reinforcement learning from human feedback: maximize a learned reward minus β times the KL from the reference.	CMAT651::11-finetuning-alignment
+Direct preference optimization, in words?	Fit the policy to comparisons with −ln σ of the difference of implicit rewards.	CMAT651::11-finetuning-alignment
+Why can the Bradley–Terry estimate fail to exist?	If some group of items never loses to the rest, raising their scores without bound keeps increasing the likelihood, so no maximizer exists.	CMAT651::11-finetuning-alignment
+Bradley–Terry on chatbot votes: what comes out?	Scores whose intervals say which differences are real; gpt-4 leads six chatbots, two of them tied.	CMAT651::11-finetuning-alignment

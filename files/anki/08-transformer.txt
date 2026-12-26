@@ -1,0 +1,29 @@
+#separator:tab
+#html:true
+#deck:CMAT 651::08 The transformer
+#tags column:3
+Self-attention, as matrix products?	Q = XW_Q, K = XW_K, V = XW_V; SA(X) = softmax(QKᵀ/√d_h)·V, the softmax taken along each row.	CMAT651::08-transformer
+The causal mask?	Set the score of position i for key j to −∞ whenever j &gt; i, so its weight is 0 and position i sees only positions 1 to i; a next-token predictor must be masked this way or it could read the answer.	CMAT651::08-transformer
+Multi-head attention?	h self-attentions side by side, each with its own W_Q, W_K, W_V of width d_h = d/h; their n×d_h outputs are placed side by side into n×d and multiplied by W_O ∈ ℝ^(d×d).	CMAT651::08-transformer
+Layer normalization?	LN(x) = g ⊙ (x − μ)/σ + b, with μ and σ² the mean and variance of the entries of the row x (code adds a small ε to σ²).	CMAT651::08-transformer
+The feed-forward layer?	FFN(x) = ReLU(xW₁ + b₁)W₂ + b₂ with W₁ ∈ ℝ^(d×4d): the same small network applied to every position separately.	CMAT651::08-transformer
+A residual connection?	x + f(x): a layer&#x27;s input added to its output, which gives gradients an identity path.	CMAT651::08-transformer
+The transformer block, pre-norm form?	X ← X + MHA(LN(X)), then X ← X + FFN(LN(X)); GPT-2 normalizes first, the original transformer after the addition.	CMAT651::08-transformer
+A position embedding?	A vector p_t added to the token vector at position t: a learned table, as in GPT-2, or fixed sine and cosine waves.	CMAT651::08-transformer
+A rotary position embedding?	Rotating each query and key by an angle proportional to its position, inside every attention layer, so scores depend only on relative position.	CMAT651::08-transformer
+What is a GPT?	A decoder-only transformer: a token table E ∈ ℝ^(V×d) plus position information, L causal blocks, a final layer norm, and next-token logits HEᵀ; trained by next-token cross-entropy at every position.	CMAT651::08-transformer
+Weight tying?	Using the token embedding table E also as the output layer, logits = HEᵀ, as GPT-2 does.	CMAT651::08-transformer
+How does the row softmax behave under a permutation?	softmax(PSPᵀ) = P·softmax(S)·Pᵀ for every permutation matrix P.	CMAT651::08-transformer
+Self-attention without positions: what symmetry does it have?	Permutation equivariance: without a mask, SA(PX) = P·SA(X), and the same holds for multi-head attention, whole blocks, stacks with a final layer norm, and the logits HEᵀ.	CMAT651::08-transformer
+The &#x27;bag of vectors&#x27; corollary?	A classifier that averages an unmasked, position-free transformer&#x27;s outputs gives PX and X the same prediction: &#x27;dog bites man&#x27; and &#x27;man bites dog&#x27; get the same label.	CMAT651::08-transformer
+What do rotary scores depend on?	(R_m q)·(R_n k) = q·(R_(n−m) k): only the offset n − m; also ‖R_m q‖ = ‖q‖.	CMAT651::08-transformer
+The cost of a transformer block?	12nd² + 2n²d multiply-adds for n positions and width d (feed-forward width 4d), and hn² stored attention weights; the attention term 2n²d exceeds the rest exactly when n &gt; 6d.	CMAT651::08-transformer
+How many parameters in a block, and in a GPT?	A block has 12d² + 13d; a GPT with vocabulary V, L blocks, a learned position table for T positions and weight tying has Vd + Td + L(12d² + 13d) + 2d.	CMAT651::08-transformer
+What shape does a block map to what shape?	[B, T, d] to [B, T, d], so blocks can be stacked; each head has width d_h = d/h.	CMAT651::08-transformer
+What does the causal mask guarantee for training?	With causal masks in every layer, the output at position i depends only on tokens 1 to i, so one forward pass over T tokens gives T honest next-token predictions: teacher forcing for every position at once.	CMAT651::08-transformer
+The Jacobian of a residual path?	I + J_f for x ↦ x + f(x); if every block&#x27;s ‖J_l‖ ≤ ε then ‖Π(I + J_l) − I‖ ≤ (1 + ε)^L − 1, while without residuals ‖Π J_l‖ ≤ ε^L vanishes.	CMAT651::08-transformer
+What is layer norm invariant to?	With g = 1 and b = 0, LN(x) has mean 0 and variance 1, and LN(ax + c·1) = LN(x) for every a &gt; 0 and real c.	CMAT651::08-transformer
+X is 5×8 and W_Q, W_K, W_V are 8×4: the shape of QKᵀ?	5×5: one score for every pair of positions; each row of its softmax sums to 1.	CMAT651::08-transformer
+What moves information between positions in a transformer?	Only attention; the feed-forward layer works on each position alone, and only position information tells the model where anything is.	CMAT651::08-transformer
+Bits per character on the book: rotary, learned positions, no positions, and the same-size LSTM?	1.715, 1.774, 1.911; the LSTM 1.748.	CMAT651::08-transformer
+Why can a GPT without position embeddings still learn some order?	Through the causal mask: position i sees only positions up to i, which breaks the symmetry.	CMAT651::08-transformer

@@ -1,0 +1,30 @@
+#separator:tab
+#html:true
+#deck:CMAT 651::03 Tokenization
+#tags column:3
+What is pre-tokenization?	Splitting text into chunks that merges may not cross: a word with its leading space, a run of digits, a run of punctuation, a run of underscores, or whitespace.	CMAT651::03-tokenization
+What does a merge (a, b) → c do?	Replaces each occurrence of token a followed by token b, scanning left to right without overlap, by one new token c whose bytes are those of a then b.	CMAT651::03-tokenization
+One step of BPE training?	Count every adjacent pair of tokens inside every chunk (weighting each chunk by its frequency), merge the most frequent pair (ties by a fixed rule), record the merge.	CMAT651::03-tokenization
+How does BPE encode new text, and decode?	Encoding applies the recorded merges in the order they were learned; decoding concatenates the bytes of the tokens.	CMAT651::03-tokenization
+The starting vocabulary of byte-level BPE, and its size after m merges?	The 256 possible bytes; 256 + m tokens after m merges.	CMAT651::03-tokenization
+What is a subword?	A token longer than a byte and shorter than a word.	CMAT651::03-tokenization
+Fertility of a tokenizer?	Its number of tokens per word on a text.	CMAT651::03-tokenization
+Token premium of a language L?	The tokens a text takes in L divided by the tokens the same text takes in English.	CMAT651::03-tokenization
+Bits per byte of a model on a text?	−log₂ P(text) / B for a text of B bytes: the total surprise spread over the bytes instead of over the model&#x27;s own tokens.	CMAT651::03-tokenization
+Edit distance d(s, t)?	The fewest insertions, deletions and substitutions, each of cost 1, that turn s into t: the Levenshtein distance.	CMAT651::03-tokenization
+What is an alignment of two strings?	A left-to-right matching in which each character of s is kept, substituted or deleted and each remaining character of t is inserted; its cost is the number of edits it uses.	CMAT651::03-tokenization
+Dynamic programming?	Solving a problem by solving each of its subproblems once, smallest first, and storing the answers in a table.	CMAT651::03-tokenization
+What does one merge save, for two different tokens a ≠ b?	Exactly the number of occurrences it replaces, the pair count c(a, b); so the most frequent pair of two different tokens is the single merge that shortens the corpus the most.	CMAT651::03-tokenization
+What does one merge save when a = b?	A run of L consecutive copies of a gives ⌊L/2⌋ replacements, so the saving is the sum of ⌊L/2⌋ over runs, less than c(a, a) whenever some run has three or more copies.	CMAT651::03-tokenization
+Is byte-level BPE reversible?	Yes: decode(encode(x)) = x for every string x, so it never needs an unknown token, whatever the language or script.	CMAT651::03-tokenization
+Can a text have more tokens than bytes under byte-level BPE?	No: a merge only shortens, so no text has more tokens than bytes.	CMAT651::03-tokenization
+How does the token premium split into two factors?	T_L/T_E = (B_L/B_E) × (ρ_E/ρ_L): a translation-and-script factor (bytes) times a tokenizer factor (bytes per token, relative).	CMAT651::03-tokenization
+Comparing two models with different tokenizers on the same text of B bytes?	Model k uses M_k·log₂ PP_k bits, that is (M_k/B)·log₂ PP_k bits per byte; the model with fewer bits per byte gives the text the higher probability.	CMAT651::03-tokenization
+The edit-distance recurrence?	D(i, 0) = i, D(0, j) = j, and D(i, j) = min{D(i−1, j) + 1, D(i, j−1) + 1, D(i−1, j−1) + δ(s_i, t_j)}; filling the (m+1)×(n+1) table costs O(mn).	CMAT651::03-tokenization
+Edit distance is a metric: the three properties?	d(s, t) ≥ 0 with equality only for s = t; d(s, t) = d(t, s); d(s, u) ≤ d(s, t) + d(t, u).	CMAT651::03-tokenization
+Why is the minimum over edit sequences also a minimum over alignments?	Any sequence of k edits can be replaced by an alignment of cost at most k.	CMAT651::03-tokenization
+Which two ways of encoding agree?	Applying the recorded merges in learned order, each exhaustively left to right, gives the same tokens as repeatedly merging the pair of lowest merge index present in the chunk.	CMAT651::03-tokenization
+Why can two occurrences of the pair a b (a ≠ b) never overlap?	An overlap would need the shared middle token to be both b and a.	CMAT651::03-tokenization
+UTF-8 bytes of &#x27;cat&#x27; and of the euro sign €?	3 and 3: each chunk starts as its UTF-8 bytes.	CMAT651::03-tokenization
+Where does most of a public tokenizer&#x27;s extra cost to a language come from?	Mostly from the tokenizer, not the language: some languages are charged several times more tokens than English for the same text.	CMAT651::03-tokenization
+Why are whole words and single bytes both poor token units?	Whole words make every unseen word unknown; bytes make sequences very long. Subwords sit between them.	CMAT651::03-tokenization

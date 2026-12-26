@@ -1,0 +1,30 @@
+#separator:tab
+#html:true
+#deck:CMAT 651::12 Retrieval and the evaluation of language systems
+#tags column:3
+Retrieval, and inverse document frequency?	Retrieval ranks N documents for a query; a term in df_t of them has idf_t = ln(1 + (N − df_t + 0.5)/(df_t + 0.5)), a weight for its rarity.	CMAT651::12-retrieval-evaluation
+BM25?	Σ over query terms t of idf_t · tf(k₁ + 1) / (tf + k₁(1 − b + b·|d|/avg|d|)), usually with k₁ = 1.2 and b = 0.75.	CMAT651::12-retrieval-evaluation
+Recall at k?	The share of queries whose right document is among the top k retrieved.	CMAT651::12-retrieval-evaluation
+A dense retriever, and the triplet loss?	It maps queries and documents to vectors and ranks by similarity; trained with max(0, m − cos(q, p⁺) + cos(q, p⁻)) so the right passage beats a wrong one by a margin m.	CMAT651::12-retrieval-evaluation
+A random projection?	x ↦ xR/√k with R a d×k matrix of independent standard normals; it nearly preserves distances.	CMAT651::12-retrieval-evaluation
+Locality-sensitive hashing with random hyperplanes?	Key a vector by the signs of x·h₁, …, x·h_m for random normal h_j; vectors with equal keys are candidates, and only candidates are compared exactly.	CMAT651::12-retrieval-evaluation
+Retrieval-augmented generation?	Retrieve passages for a question and give them to a language model in the prompt, so it answers from text it reads rather than from memory.	CMAT651::12-retrieval-evaluation
+How are answers to SQuAD questions scored?	By exact match (after lowercasing and removing punctuation and articles) and by word-overlap F1.	CMAT651::12-retrieval-evaluation
+A model grader, position bias and verbosity bias?	A language model asked which of two answers is better; position bias is a preference for the answer shown first (or second), verbosity bias a preference for longer answers.	CMAT651::12-retrieval-evaluation
+Test-set contamination?	Test items appearing in the training data, which makes scores look better than the model&#x27;s ability on new items.	CMAT651::12-retrieval-evaluation
+Matched guise probing?	Giving a model the same content in two dialects and comparing its predictions; used to measure covert dialect prejudice.	CMAT651::12-retrieval-evaluation
+The binary independence model&#x27;s term weights?	Ranking by the odds of relevance is the same as ranking by Σ of w_t over query terms present, with w_t = ln[p_t(1 − q_t)/(q_t(1 − p_t))], the Robertson–Spärck Jones weight.	CMAT651::12-retrieval-evaluation
+Where does idf come from?	Take p_t = ½ and estimate q_t by df_t/N (almost every document is not relevant): w_t = ln((N − df_t)/df_t), so rare terms weigh more; adding 0.5 to each count gives BM25&#x27;s idf.	CMAT651::12-retrieval-evaluation
+BM25&#x27;s term-frequency factor φ(f) = f(k₁ + 1)/(f + k₁B)?	φ(0) = 0; φ increases and is concave; φ → k₁ + 1 as f → ∞; φ(1) = 1 for a document of average length; with b = 0 length is ignored; a longer document needs more occurrences for the same factor.	CMAT651::12-retrieval-evaluation
+Chi-square tail bounds?	For Y = Z₁² + … + Z_k² with independent standard normals and 0 &lt; ε &lt; 1: P(Y ≥ (1 + ε)k) ≤ e^(−k(ε² − ε³)/4) and P(Y ≤ (1 − ε)k) ≤ e^(−kε²/4).	CMAT651::12-retrieval-evaluation
+The Johnson–Lindenstrauss theorem?	For n points in ℝ^d, 0 &lt; ε &lt; 1 and k &gt; 8 ln n/(ε² − ε³), the map f(x) = xR/√k keeps every pairwise squared distance within a factor 1 ± ε, with positive probability.	CMAT651::12-retrieval-evaluation
+Random hyperplanes and the angle between vectors?	For x, y at angle θ and a standard normal h, P(sign(h·x) = sign(h·y)) = 1 − θ/π.	CMAT651::12-retrieval-evaluation
+Tables and bands in LSH?	With L tables, each keyed by m independent hyperplanes, two vectors at angle θ share a key in at least one table with probability 1 − (1 − (1 − θ/π)^m)^L: an S-curve.	CMAT651::12-retrieval-evaluation
+Sublinear search with LSH?	With m = ⌈log_(1/p₂) N⌉ hyperplanes per table and L = N^ρ tables, ρ = ln p₁/ln p₂ &lt; 1, a query finds a vector within r₂ whenever one within r₁ exists, with constant probability, after about N^ρ distance computations.	CMAT651::12-retrieval-evaluation
+Position bias, and how to cancel it?	If the grader says &#x27;first is better&#x27; with probability σ(δ + γ) for the order (a, b) and σ(δ − γ) for (b, a), the average of the two log-odds is δ and half their difference is γ; a certain grader flips with the order exactly when |δ| &lt; |γ|.	CMAT651::12-retrieval-evaluation
+A contaminated score?	The reported score is (1 − c)·s_clean + c·s_leak, off by c(s_leak − s_clean); the clean items estimate s_clean without bias, with a standard error larger by 1/√(1 − c).	CMAT651::12-retrieval-evaluation
+How rare are chance 13-gram overlaps?	A fixed 13-word sequence appears in an M-word text drawn uniformly from V words with probability at most M/V^13.	CMAT651::12-retrieval-evaluation
+Which has the larger idf: a term in 10 of 1,000 documents, or one in all 1,000?	The term in 10 documents: idf falls as df grows.	CMAT651::12-retrieval-evaluation
+BM25 against the course&#x27;s trained retriever on SQuAD, and what retrieval does for the reader?	Recall at 5: 0.900 against 0.544; retrieval lifts the reader&#x27;s F1 from 0.041 to 0.689.	CMAT651::12-retrieval-evaluation
+GPT-4 as a grader, in the course&#x27;s data?	It grades like an expert but flips with the order on 0.158 of pairs and rates its own model higher than the experts do (0.948 against 0.820).	CMAT651::12-retrieval-evaluation
+Why does one random hyperplane separate x and y with probability θ/π?	The normal h is uniform in direction; it separates them exactly when it falls in the angle θ between them or its opposite, a share 2θ/(2π) of all directions.	CMAT651::12-retrieval-evaluation

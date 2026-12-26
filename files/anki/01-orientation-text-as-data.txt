@@ -1,0 +1,29 @@
+#separator:tab
+#html:true
+#deck:CMAT 651::01 Orientation and text as data
+#tags column:3
+What is a code point?	The number Unicode assigns to a character, written U+ and hexadecimal digits; é is U+00E9.	CMAT651::01-orientation-text-as-data
+What is UTF-8?	The standard encoding of code points as bytes: one byte for each of the 128 ASCII characters and two, three or four bytes for the rest.	CMAT651::01-orientation-text-as-data
+How many bytes does a code point c take in UTF-8?	1 byte if c &lt; 2^7; 2 if 2^7 ≤ c &lt; 2^11; 3 if 2^11 ≤ c &lt; 2^16; 4 up to U+10FFFF.	CMAT651::01-orientation-text-as-data
+In a valid UTF-8 byte string, which bytes start a new character?	Exactly the bytes that do not begin with the bits 10, so every character boundary can be found one byte at a time, without lookahead.	CMAT651::01-orientation-text-as-data
+Corpus, token, type: define each.	A corpus is a collection of text; a token is one occurrence of a unit (here a word); a type is a distinct token. &#x27;the cat saw the dog&#x27; has 5 tokens and 4 types.	CMAT651::01-orientation-text-as-data
+What is the vocabulary, and what is V?	The set of types a model can use; V is its size.	CMAT651::01-orientation-text-as-data
+What does normalizing text mean in these notes, and why must every such choice be written down?	Lowercasing and making curly apostrophes straight before tokenizing; every such choice changes every count after it.	CMAT651::01-orientation-text-as-data
+What is tokenization, in the Orientation notes?	Splitting text into tokens: a word is a run of letters found by a regular expression, keeping inner apostrophes as in don&#x27;t.	CMAT651::01-orientation-text-as-data
+What is the rank of a type, and what is f(r)?	Its position when the types are sorted by count, most frequent first; f(r) is the count of the type of rank r.	CMAT651::01-orientation-text-as-data
+What is a hapax legomenon?	A type that occurs exactly once in a corpus (Greek for &#x27;said once&#x27;; plural hapax legomena).	CMAT651::01-orientation-text-as-data
+What is a data card?	A short document that says where a corpus came from, how it was collected, what it contains, and who is missing from it.	CMAT651::01-orientation-text-as-data
+What is a power law?	A function f(r) = C·r^(−α) with C &gt; 0.	CMAT651::01-orientation-text-as-data
+State Zipf&#x27;s law.	Word counts follow a power law in rank, f(r) ≈ C·r^(−α) with α near 1: the second most common word appears about half as often as the first, the third about a third as often.	CMAT651::01-orientation-text-as-data
+What is a log–log plot, and how does a power law look on it?	A plot of log f against log r; a power law is a straight line with slope −α and intercept log C.	CMAT651::01-orientation-text-as-data
+Which continuous functions f on (0, ∞) have f(cr)/f(r) independent of r for every c &gt; 0?	Exactly the power laws f(r) = C·r^(−α): power laws are the scale-free functions.	CMAT651::01-orientation-text-as-data
+The least-squares line through points (x_i, y_i): slope and intercept?	b̂ = Σ(x_i − x̄)(y_i − ȳ) / Σ(x_i − x̄)² and â = ȳ − b̂·x̄, the unique minimizer of Σ(y_i − a − b·x_i)² when the x_i are not all equal.	CMAT651::01-orientation-text-as-data
+Bounds on the harmonic number H_n = 1 + 1/2 + … + 1/n?	ln(n + 1) ≤ H_n ≤ 1 + ln n.	CMAT651::01-orientation-text-as-data
+Under Zipf&#x27;s law with f(r) = C/r on V types, what share of all tokens do the k most frequent types make up?	H_k / H_V, which lies between ln(k + 1)/(1 + ln V) and (1 + ln k)/ln(V + 1).	CMAT651::01-orientation-text-as-data
+When can a power law on the ranks 1, 2, 3, … be normalized into a probability distribution?	Exactly when α &gt; 1, so that the sum of r^(−α) converges.	CMAT651::01-orientation-text-as-data
+Why must a fitted Zipf exponent come with its range of ranks?	The slope depends on the range used: the book&#x27;s curve bends at the top ranks and has a long tail of words seen once.	CMAT651::01-orientation-text-as-data
+Why does the same message cost different numbers of bytes in different languages?	UTF-8 charges one byte per ASCII character and two to four per other code point.	CMAT651::01-orientation-text-as-data
+Tokens and types of &#x27;the the cat&#x27;?	Three tokens, two types.	CMAT651::01-orientation-text-as-data
+Where do most of a text&#x27;s tokens come from, and what are most of its types like?	A few types cover most tokens; most types are rare.	CMAT651::01-orientation-text-as-data
+UTF-8 bytes of an ASCII letter, and of a code point between 2048 and 65535 (such as the euro sign)?	One byte; three bytes.	CMAT651::01-orientation-text-as-data
+Why can a program start reading a UTF-8 file in the middle?	Continuation bytes begin with the bits 10 and start bytes never do, so the next character boundary is found by looking at one byte at a time.	CMAT651::01-orientation-text-as-data

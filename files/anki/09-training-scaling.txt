@@ -1,0 +1,29 @@
+#separator:tab
+#html:true
+#deck:CMAT 651::09 Training and scaling
+#tags column:3
+Adam&#x27;s running averages?	m_t = β₁m_(t−1) + (1 − β₁)g_t and v_t = β₂v_(t−1) + (1 − β₂)g_t², coordinate by coordinate, with m₀ = v₀ = 0.	CMAT651::09-training-scaling
+Adam&#x27;s update?	m̂_t = m_t/(1 − β₁ᵗ), v̂_t = v_t/(1 − β₂ᵗ); θ_t = θ_(t−1) − η_t · m̂_t/(√v̂_t + ε).	CMAT651::09-training-scaling
+Why the bias correction?	The averages start at 0, so m_t is a weighted average of past gradients whose weights sum to 1 − β₁ᵗ, not 1; dividing by 1 − β₁ᵗ fixes that.	CMAT651::09-training-scaling
+Weight decay, and how AdamW applies it?	Shrinking every parameter toward zero each step; AdamW applies θ ← (1 − η_t λ)θ directly, before the Adam step, instead of adding (λ/2)‖θ‖² to the loss.	CMAT651::09-training-scaling
+A learning-rate schedule and a linear warm-up?	The step size η_t for each step t = 1 … S; a linear warm-up over W steps uses η_t = η·t/W for t ≤ W, from near zero to the peak η.	CMAT651::09-training-scaling
+Cosine decay?	η_t = η·(f + (1 − f)·½(1 + cos π(t − W)/(S − W))), down to a fraction f of the peak; the course uses f = 1/10 and matches the decay to the run.	CMAT651::09-training-scaling
+A FLOP, the compute C, and N and D?	A FLOP is one floating-point operation (a multiply-add is two); C is the FLOPs of a training run; N parameters, D training tokens.	CMAT651::09-training-scaling
+A scaling law, with the fitted constants?	L(N, D) = E + A/N^α + B/D^β; E is the loss no model can beat, the other terms the costs of a finite model and finite data (Hoffmann et al.: E 1.69, A 406.4, B 410.7, α 0.34, β 0.28).	CMAT651::09-training-scaling
+A compute-optimal model, and an isoFLOP profile?	The N and D with the lowest loss for a given C; an isoFLOP profile is the loss of models of different sizes each trained with the same compute.	CMAT651::09-training-scaling
+A pretrained model, and fine-tuning?	A model already trained on a large general corpus; fine-tuning continues its training on a smaller, specific corpus with a small step size and few steps: the model, tokenizer and loop are unchanged, only the data are new.	CMAT651::09-training-scaling
+The backward pass of a product Y = XW with X of shape [a, b] and W of shape [b, c]?	The forward product costs abc multiply-adds; X̄ = ȲWᵀ and W̄ = XᵀȲ together cost 2abc.	CMAT651::09-training-scaling
+What does training cost?	C = D·(6(12Ld² + Vd) + 12LTd) FLOPs; with N ≈ 12Ld² + Vd this is C ≈ 6ND, with relative error about T/(6d) from attention.	CMAT651::09-training-scaling
+The compute-optimal model for L = E + AN^(−α) + BD^(−β) and C = 6ND?	N_opt = G(C/6)^(β/(α+β)), D_opt = G^(−1)(C/6)^(α/(α+β)) with G = (αA/(βB))^(1/(α+β)); there the model and data terms are in the ratio β : α.	CMAT651::09-training-scaling
+Adam&#x27;s first step?	With ε = 0 and no weight decay, θ₁ = θ₀ − η₁·sign(g₁): every coordinate moves exactly η₁, against the sign of its gradient, whatever its size.	CMAT651::09-training-scaling
+Are Adam&#x27;s steps bounded?	If β₁² &lt; β₂, |m̂_t/√v̂_t| ≤ c_t with c₁ = 1 increasing toward (1 − β₁)/√((1 − β₂)(1 − r)), r = β₁²/β₂; for β₁ = 0.9, β₂ = 0.95 no step exceeds 1.165·η_t per coordinate.	CMAT651::09-training-scaling
+What does a linear warm-up buy?	The first k ≤ W steps move each coordinate by at most c·η·k(k + 1)/(2W): a fraction (k + 1)/(2W) of the c·η·k allowed without warm-up.	CMAT651::09-training-scaling
+Why are the first steps the noisiest?	With gradient μ + σZ, the first Adam step&#x27;s expected progress is η₁·erf(μ/(σ√2)) while its size is η₁, mostly noise when |μ| ≪ σ; Var m̂_t falls from σ² toward σ²(1 − β₁)/(1 + β₁), one nineteenth of σ² for β₁ = 0.9.	CMAT651::09-training-scaling
+What does warm-up protect against?	Adam moves every coordinate about η per step whatever the gradient, and the early averages are the noisiest; warm-up shrinks the first moves while the averages settle.	CMAT651::09-training-scaling
+Linear warm-up over W steps: the step size at t = W/4?	η/4: a quarter of the way through the warm-up, a quarter of the peak.	CMAT651::09-training-scaling
+Adam with β₁ = ½ and gradients 4, 4, 4: the bias-corrected m̂₁, m̂₂, m̂₃?	4, 4, 4: for a constant gradient the correction undoes the zero start exactly.	CMAT651::09-training-scaling
+How good is 6ND on the course&#x27;s run, and how does the best model size move with the budget?	6ND undercounts the run by 7%; each budget has a best model size, growing with the budget (a loose fit gives C^0.63).	CMAT651::09-training-scaling
+Bits per character: the course&#x27;s loop, and GPT-2 fine-tuned for 60 steps?	1.635 for the loop; 1.173 for the fine-tuned GPT-2.	CMAT651::09-training-scaling
+Gradient clipping?	Rescaling the gradient so its norm does not exceed a threshold, to stop exploding gradients.	CMAT651::09-training-scaling
+Why is C ≈ 6ND accurate only when T ≪ 6d?	The attention term 12LTd is left out of 6ND; its share of the cost is about T/(6d).	CMAT651::09-training-scaling
+What is unchanged when a pretrained model is fine-tuned?	The model, its tokenizer and the training loop; only the data are new.	CMAT651::09-training-scaling

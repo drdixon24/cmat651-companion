@@ -1,0 +1,29 @@
+#separator:tab
+#html:true
+#deck:CMAT 651::06 Neural networks and backpropagation
+#tags column:3
+A layer, an activation function, and ReLU?	h = φ(xW + b): an affine map followed by an activation φ applied to each entry; ReLU is φ(t) = max(t, 0).	CMAT651::06-neural-backprop
+A multilayer perceptron with one hidden layer, on word counts?	logits = ReLU(xW₁ + b₁)W₂ + b₂ with W₁ ∈ ℝ^(V×H), W₂ ∈ ℝ^(H×K); xW₁ adds up the rows of W₁ for the words present, an embedding table summed over the sentence.	CMAT651::06-neural-backprop
+A computational graph and topological order?	Nodes v₁, …, v_N where each v_k = f_k(parents of k) uses only earlier nodes; the inputs and parameters come first and the loss v_N = L last.	CMAT651::06-neural-backprop
+The adjoint of a node?	v̄_k = ∂L/∂v_k: the derivative of the loss with respect to node k, with everything computed from it recomputed.	CMAT651::06-neural-backprop
+The backward pass, and backpropagation?	Computing the adjoints in reverse topological order starting from L̄ = 1; that is backpropagation, also called reverse-mode automatic differentiation.	CMAT651::06-neural-backprop
+The vector-Jacobian products of a matrix product Y = AB?	Ā = Ȳ Bᵀ and B̄ = Aᵀ Ȳ: the step from a node&#x27;s adjoint to its parents&#x27; adjoints.	CMAT651::06-neural-backprop
+The forward pass?	Computing every node of the graph in topological order, from the inputs to the loss.	CMAT651::06-neural-backprop
+A gradient step and the step size?	θ ← θ − η∇L(θ); η is the step size, also called the learning rate.	CMAT651::06-neural-backprop
+β-smooth?	The gradient is β-Lipschitz: ‖∇L(θ) − ∇L(θ′)‖ ≤ β‖θ − θ′‖.	CMAT651::06-neural-backprop
+The Hessian and the condition number?	The matrix of second partial derivatives; for a symmetric positive definite H, κ = λ_max/λ_min.	CMAT651::06-neural-backprop
+Newton&#x27;s method for minimization?	θ ← θ − H(θ)^(−1) ∇L(θ): the minimizer of the second-order Taylor model.	CMAT651::06-neural-backprop
+Stacked linear layers?	(xW₁ + b₁)W₂ + b₂ = x(W₁W₂) + (b₁W₂ + b₂): without an activation function, any depth computes one affine function of the input.	CMAT651::06-neural-backprop
+Exclusive or and a linear classifier?	No w ∈ ℝ² and b have w·x + b &gt; 0 at (1, 0), (0, 1) and ≤ 0 at (0, 0), (1, 1); with ReLU, two hidden units compute it.	CMAT651::06-neural-backprop
+The backpropagation recursion?	v̄_N = 1 and v̄_j = Σ over children k of v̄_k·∂f_k/∂v_j; computing v̄_N, v̄_(N−1), …, v̄_1 in that order uses each term after it is known; a node used twice gets the sum.	CMAT651::06-neural-backprop
+What does the backward pass cost?	At most ω times the forward pass, for any number of parameters: ω ≤ 2 for a matrix product and ≤ 1 when one factor needs no gradient; it needs the forward values in memory.	CMAT651::06-neural-backprop
+A gradient step as a penalized linear minimizer?	θ − η∇L(θ) is the unique minimizer of L(θ) + ∇L(θ)·(θ′ − θ) + ‖θ′ − θ‖²/(2η).	CMAT651::06-neural-backprop
+The descent lemma?	If L is β-smooth, L(θ + d) ≤ L(θ) + ∇L(θ)·d + (β/2)‖d‖²; so a gradient step with 0 &lt; η ≤ 1/β gives L(θ − η∇L) ≤ L(θ) − (η/2)‖∇L(θ)‖².	CMAT651::06-neural-backprop
+The descent lemma for mini-batches?	For an unbiased mini-batch gradient with E‖g_B − ∇L‖² = tr Σ/B: E L(θ − ηg_B) ≤ L(θ) − η(1 − βη/2)‖∇L‖² + (βη²/2)·tr Σ/B.	CMAT651::06-neural-backprop
+Gradient descent and Newton on a quadratic ½xᵀAx?	Newton reaches the minimizer x = 0 in one step; gradient descent with η = 1/λ₁ satisfies ‖x_t‖ ≤ (1 − 1/κ)^t ‖x₀‖, κ = λ₁/λ_n.	CMAT651::06-neural-backprop
+The descent condition along an eigendirection of curvature λ?	The error is multiplied by 1 − ηλ each step: it shrinks when η &lt; 2/λ and grows when η &gt; 2/λ; the best single step size is 2/(λ₁ + λ_n), with factor at most (κ − 1)/(κ + 1).	CMAT651::06-neural-backprop
+Gradient descent on a smooth convex function?	For convex β-smooth L with minimizer θ*, gradient descent with η = 1/β gives L(θ_t) − L(θ*) ≤ β‖θ₀ − θ*‖²/(2t).	CMAT651::06-neural-backprop
+Why is Newton&#x27;s method impossible at scale?	It costs a Hessian, and a solve with it, per step; gradient descent pays with the condition number instead.	CMAT651::06-neural-backprop
+ReLU(−2) and ReLU(3)?	0 and 3: negative inputs become 0, positive inputs pass through unchanged.	CMAT651::06-neural-backprop
+Why do hidden layers need a nonlinearity?	Without one, stacked layers collapse into a single affine map, which cannot even compute exclusive or.	CMAT651::06-neural-backprop
+Does the cost of backpropagation grow with the number of parameters?	No: for a scalar loss the backward pass costs a small constant multiple of the forward pass, however many parameters there are.	CMAT651::06-neural-backprop

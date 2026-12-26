@@ -1,0 +1,30 @@
+#separator:tab
+#html:true
+#deck:CMAT 651::02 N-gram language models
+#tags column:3
+Entropy H(p)?	H(p) = −Σ_x p(x) log₂ p(x): the average surprise of an outcome drawn from p.	CMAT651::02-ngram-language-models
+Cross-entropy H(p, q)?	H(p, q) = −Σ_x p(x) log₂ q(x): the average surprise, measured with q, of outcomes that really come from p.	CMAT651::02-ngram-language-models
+KL divergence KL(p‖q)?	Σ_x p(x) log₂(p(x)/q(x)) = H(p, q) − H(p): the extra surprise paid for using q when the truth is p.	CMAT651::02-ngram-language-models
+The conventions for 0·log 0 and for p(x)·log(p(x)/0)?	0·log₂ 0 = 0 (an outcome that never happens adds nothing); p(x)·log₂(p(x)/0) = +∞ when p(x) &gt; 0.	CMAT651::02-ngram-language-models
+Bit and nat?	With log₂ the unit is the bit, with ln the nat; 1 bit = ln 2 nats.	CMAT651::02-ngram-language-models
+What are the start and end markers, and which one does the model predict?	&lt;s&gt; before and &lt;/s&gt; after each sentence; the model predicts &lt;/s&gt;, so it can end a sentence, but never &lt;s&gt;.	CMAT651::02-ngram-language-models
+What happens to an out-of-vocabulary word, and what is the common rule?	It is replaced by the token &lt;UNK&gt;, which is part of the vocabulary; a common rule turns words seen fewer than twice in training into &lt;UNK&gt;.	CMAT651::02-ngram-language-models
+What is a language model?	A rule that gives every token sequence a probability; by the chain rule it is enough to give P(w_i | w_1 … w_{i−1}) for each next token.	CMAT651::02-ngram-language-models
+The Markov assumption of an n-gram model, and its history?	The next token depends on the past only through its history, the previous n − 1 tokens: P(w_i | w_1 … w_{i−1}) = P(w_i | w_{i−n+1} … w_{i−1}).	CMAT651::02-ngram-language-models
+How far back do a bigram and a trigram model look, and how is a sentence padded?	A bigram looks one token back and a trigram two; each sentence starts with n − 1 copies of &lt;s&gt; so the first word has a full history.	CMAT651::02-ngram-language-models
+The cross-entropy of a model on a test text, and its perplexity?	H_M = −(1/M) Σ log₂ P(w_i | h_i) bits per token, over the M predicted tokens; perplexity PP = 2^(H_M).	CMAT651::02-ngram-language-models
+Add-k smoothing?	P_k(w | h) = (C(h, w) + k) / (C(h) + kV); k = 1 is Laplace or add-one smoothing.	CMAT651::02-ngram-language-models
+Interpolation for a trigram model?	P_λ(w | u, v) = λ₃ P_ML(w | u, v) + λ₂ P_ML(w | v) + λ₁ P_k(w), weights ≥ 0 summing to 1 with λ₁ &gt; 0; a never-seen history&#x27;s term is dropped and the weights renormalized.	CMAT651::02-ngram-language-models
+What is a held-out set, and how is the test set used?	Text kept out of training to choose settings such as k or the weights λ; the test set is used once, at the end.	CMAT651::02-ngram-language-models
+Jensen&#x27;s inequality for the logarithm?	For x_i &gt; 0 and weights p_i ≥ 0 summing to 1 with m = Σ p_i x_i: Σ p_i log₂ x_i ≤ log₂ m, with equality iff x_i = m wherever p_i &gt; 0.	CMAT651::02-ngram-language-models
+KL is never negative: statement and equality case?	KL(p‖q) ≥ 0 for distributions on a finite set, with equality iff p = q.	CMAT651::02-ngram-language-models
+How do cross-entropy and entropy compare?	H(p, q) = H(p) + KL(p‖q) ≥ H(p), with equality iff q = p.	CMAT651::02-ngram-language-models
+The maximum likelihood estimate of an n-gram model?	For C(h) &gt; 0 the unique maximizer is the relative frequency θ̂(w | h) = C(h, w)/C(h); it follows from KL ≥ 0.	CMAT651::02-ngram-language-models
+Three facts about perplexity?	PP = (Π P(w_i | h_i))^(−1/M), the reciprocal geometric-mean probability; on the same text, lower perplexity means higher probability; a model giving k tokens probability 1/k each has perplexity k.	CMAT651::02-ngram-language-models
+What does &#x27;on average, no model beats an i.i.d. source&#x27; say?	If test tokens are i.i.d. from p and the model q is fixed in advance, E[H_M] = H(p, q) ≥ H(p) and H_M → H(p, q) almost surely, so the perplexity tends to 2^H(p,q) ≥ 2^H(p).	CMAT651::02-ngram-language-models
+What do add-k and interpolation guarantee?	For k &gt; 0, P_k(· | h) is a distribution with every value positive (uniform if C(h) = 0); the interpolated P_λ is a distribution with every value positive.	CMAT651::02-ngram-language-models
+The held-out cross-entropy as a function of an interpolation weight λ?	f(λ) = −(1/M) Σ ln(λ a_i + (1 − λ) b_i) is convex on [0, 1) when a_i ≥ 0 and b_i &gt; 0, so a zero of f′ is a global minimum and a grid search finds it.	CMAT651::02-ngram-language-models
+Why does the log-likelihood of an n-gram model &#x27;split by history&#x27;?	log P(training text) = Σ_h Σ_w C(h, w) log θ(w | h): one term per history, so each history&#x27;s table is maximized on its own.	CMAT651::02-ngram-language-models
+Why do unsmoothed n-gram models fail on new text?	A never-seen n-gram gets probability 0, so the text&#x27;s probability is 0 and the cross-entropy is infinite.	CMAT651::02-ngram-language-models
+Entropy of p = (1/2, 1/4, 1/4) in bits?	3/2 bits: ½·1 + ¼·2 + ¼·2.	CMAT651::02-ngram-language-models
+Perplexity, in words?	2 to the cross-entropy per token: an effective number of equally likely choices per token.	CMAT651::02-ngram-language-models

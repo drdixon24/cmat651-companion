@@ -1,0 +1,29 @@
+#separator:tab
+#html:true
+#deck:CMAT 651::05 Embeddings
+#tags column:3
+Context window and co-occurrence matrix?	Fix L words on each side; #(w, c) counts how often context c appears in the window of word w.	CMAT651::05-embeddings
+Pointwise mutual information?	PMI(w, c) = log( #(w, c)·|D| / (#(w)·#(c)) ): how much more often the pair occurs than it would if w and c were independent.	CMAT651::05-embeddings
+What is PPMI, and why use it?	max(PMI, 0): it replaces the −∞ of pairs never seen by 0.	CMAT651::05-embeddings
+What is a word embedding?	A vector in ℝ^d, with d much smaller than V, assigned to each word.	CMAT651::05-embeddings
+Cosine similarity, and its link to distance?	cos(u, v) = u·v / (‖u‖‖v‖); for unit vectors ‖u − v‖² = 2 − 2cos(u, v), so after normalizing, nearest neighbors by cosine and by distance agree.	CMAT651::05-embeddings
+Low-rank approximation and the truncated SVD?	A matrix of rank ≤ k close to M in Frobenius norm; with M = UΣVᵀ the truncated SVD is M_k = Σ_(i≤k) σ_i u_i v_iᵀ, and the rows of U_k Σ_k^(1/2) are k-dimensional word vectors.	CMAT651::05-embeddings
+The singular value decomposition?	M = UΣVᵀ with orthonormal U and V and a nonnegative, decreasing diagonal Σ.	CMAT651::05-embeddings
+Skip-gram with negative sampling: the loss?	Each word has a word vector w⃗ and a context vector c⃗; for an observed pair and k negatives c_N drawn from the unigram distribution, minimize −log σ(w⃗·c⃗) − Σ_j log σ(−w⃗·c⃗_Nj).	CMAT651::05-embeddings
+What is CBOW?	Continuous bag of words: the word2vec model that predicts the center word from the average of its context words&#x27; vectors, with the same loss.	CMAT651::05-embeddings
+What is negative sampling?	Training by telling real pairs apart from k random noise pairs with a logistic loss, instead of a softmax over the whole vocabulary.	CMAT651::05-embeddings
+What is a translation map between embedding spaces?	A matrix W with XW ≈ Z for matching rows of two spaces, fitted on a seed dictionary by least squares or by an orthogonal W (orthogonal Procrustes).	CMAT651::05-embeddings
+Intrinsic and extrinsic evaluation of word vectors?	Intrinsic tests the vectors directly (neighbors, similarity judgments); extrinsic tests them inside a task.	CMAT651::05-embeddings
+What is a bias probe, and what does an honest one need?	A measurement of how words line up with a direction such as he − she; it needs fixed word lists, repeated seeds, a test, and a careful sentence about what it shows.	CMAT651::05-embeddings
+The Eckart–Young theorem?	For every B of rank ≤ k, ‖M − B‖_F² ≥ σ²_(k+1) + … + σ²_r, and the truncated SVD M_k attains this value.	CMAT651::05-embeddings
+The best matrix with a given column space?	Among B whose columns lie in span(Q), Q with orthonormal columns, ‖M − B‖_F is smallest at B = QQᵀM, and then ‖M − B‖_F² = ‖M‖_F² − ‖QᵀM‖_F².	CMAT651::05-embeddings
+The trace bound?	For symmetric S with eigenvalues λ₁ ≥ … ≥ λ_m and Q with k orthonormal columns, tr(QᵀSQ) ≤ λ₁ + … + λ_k.	CMAT651::05-embeddings
+What does skip-gram with negative sampling compute at its optimum?	When the dot products x_wc can be chosen freely, the seen-pair terms are maximized at x_wc = PMI(w, c) − log k: SGNS factorizes the shifted PMI matrix.	CMAT651::05-embeddings
+Eckart–Young–Mirsky in the spectral norm?	For every B of rank ≤ k, ‖M − B‖₂ ≥ σ_(k+1), with equality at B = M_k.	CMAT651::05-embeddings
+The least-squares map?	If X ∈ ℝ^(n×d) has rank d, ‖XW − Z‖_F² has the unique minimizer W = (XᵀX)^(−1) XᵀZ.	CMAT651::05-embeddings
+Orthogonal Procrustes?	Among orthogonal W, ‖XW − Z‖_F is smallest at W = UVᵀ, where UΣVᵀ is the full SVD of XᵀZ; the minimizer is unique when XᵀZ is nonsingular.	CMAT651::05-embeddings
+If v is doubled, what happens to cos(u, v)?	Nothing: the lengths cancel, so cosine measures the angle, not the size.	CMAT651::05-embeddings
+Least squares or an orthogonal map between spaces: which generalizes better?	The orthogonal map, far better.	CMAT651::05-embeddings
+Why do the SVD and skip-gram give similar neighbors?	Both factor a version of the PMI matrix: the truncated SVD compresses PPMI optimally, and skip-gram&#x27;s dot products track PMI − log k.	CMAT651::05-embeddings
+What do nearest neighbors in an embedding show?	Shared roles: words used in the same contexts, not necessarily synonyms.	CMAT651::05-embeddings
+Why are word vectors a step beyond the classifiers of the previous topic?	Naive Bayes and softmax regression treat every word as unrelated to every other; embeddings give similar words similar vectors, learned from the words around them.	CMAT651::05-embeddings
