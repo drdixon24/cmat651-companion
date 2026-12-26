@@ -339,7 +339,7 @@ if (typeof document !== "undefined") (function () {
     const now = Date.now(), cards = scopeCards(), st = Sched.stats(cards, S.cards, now);
     const today = S.reviews[Sched.dayKey(now)] || 0;
     $("#study-stats").innerHTML =
-      `<div class="stat"><b>${st.due + st.learning}</b><span>due now</span></div><div class="stat"><b>${Math.min(st.new, Math.max(0, newAllowed(now)))}</b><span>new today (${st.new} unseen)</span></div>` +
+      `<div class="stat"><b>${st.due + st.learning}</b><span>due or in learning</span></div><div class="stat"><b>${Math.min(st.new, Math.max(0, newAllowed(now)))}</b><span>new today (${st.new} unseen)</span></div>` +
       `<div class="stat"><b>${st.review + st.mastered + st.due}</b><span>in review (${st.mastered} mastered)</span></div><div class="stat"><b>${today}</b><span>answered today</span></div>`;
     const q = Sched.queue(cards, S.cards, now, newAllowed(now));
     if (!current || !cards.includes(current) || !(q.dueNow.includes(current) || q.fresh.includes(current) || q.ahead.includes(current))) { current = q.next; revealed = false; }
@@ -410,7 +410,7 @@ if (typeof document !== "undefined") (function () {
       const pct = (x) => (100 * x / n).toFixed(1) + "%";
       return `<div class="row"><div class="name"><small>${t.n}</small>${esc(t.name)}</div><button class="btn small" data-deck="${t.stem}">Study</button>` +
         `<div class="bar" aria-hidden="true"><i class="b-m" style="width:${pct(s.mastered)}"></i><i class="b-r" style="width:${pct(s.review + s.due)}"></i><i class="b-l" style="width:${pct(s.learning)}"></i></div>` +
-        `<div class="counts">${s.new} new · ${s.learning} learning · ${s.due + s.review} in review · ${s.mastered} mastered · ${s.due + s.learning} due now</div></div>`; }).join("");
+        `<div class="counts">${s.new} new · ${s.learning} learning · ${s.due + s.review} in review · ${s.mastered} mastered · ${s.due} due now</div></div>`; }).join("");
     $("#progress").querySelectorAll("[data-deck]").forEach((b) => { b.onclick = () => { deckId = b.dataset.deck; S.ui.deck = deckId; save(); current = null; revealed = false; renderStudy(); window.scrollTo({ top: 0 }); }; });
   }
 
